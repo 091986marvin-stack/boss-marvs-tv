@@ -1,76 +1,167 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101010">
 <title>BOSS MARVS TV</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
-header{padding:20px 6%;background:#181818;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:24px;font-weight:900;color:#ed2525}
-nav a{color:white;text-decoration:none;margin-left:15px;font-size:13px}
-.hero{padding:65px 7%;background:linear-gradient(90deg,#090909,#291010);min-height:260px}
-.hero h1{font-size:38px;margin-bottom:10px}
-.hero p{color:#ccc}
-button{background:#e52323;color:white;border:0;padding:12px 20px;border-radius:5px;cursor:pointer}
-main{padding:25px 6%}
-input{padding:13px;width:100%;background:#242424;color:white;border:1px solid #444;border-radius:5px;margin-bottom:22px}
-h2{font-size:20px}
-.categories{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0 25px}
-.categories button{background:#292929}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:18px}
-.movie{background:#1d1d1d;border-radius:8px;overflow:hidden}
-.poster{height:205px;background:linear-gradient(145deg,#401515,#111);display:flex;align-items:center;justify-content:center;color:#aaa;font-size:13px}
-.movie-info{padding:12px}
-.movie-info h3{font-size:15px;margin:0 0 8px}
-.movie-info p{font-size:12px;color:#aaa}
+:root{--bg:#101010;--panel:#1b1b1b;--red:#e52323;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+header{padding:17px 5%;background:#181818;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0;z-index:5}
+.logo{font-size:clamp(18px,3vw,26px);font-weight:900;color:#f33}
+nav{display:flex;gap:16px;align-items:center}nav a,nav button{color:#fff;text-decoration:none;background:none;border:0;cursor:pointer;font-size:14px}
+.hero{padding:62px 6%;background:linear-gradient(90deg,#090909,#321010);min-height:230px}
+.hero h1{font-size:clamp(28px,5vw,42px);margin:0 0 10px}.hero p{color:#ccc}
+main{padding:26px 5%;max-width:1500px;margin:auto}
+input,textarea,select{width:100%;padding:12px;background:#252525;color:#fff;border:1px solid #444;border-radius:6px;margin:6px 0 13px;font:inherit}
+textarea{min-height:90px;resize:vertical}label{font-size:13px;color:#ddd}
+button.primary,.primary{background:var(--red);color:#fff;border:0;border-radius:6px;padding:11px 16px;cursor:pointer;font-weight:700}
+button.secondary{background:#333;color:#fff;border:0;border-radius:6px;padding:10px 14px;cursor:pointer}
+button.danger{background:#8d1717;color:#fff;border:0;border-radius:6px;padding:9px 12px;cursor:pointer}
+.categories{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 24px}.categories button{background:#292929;color:white;border:0;padding:10px 15px;border-radius:5px;cursor:pointer}.categories button.active{background:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.movie{background:var(--panel);border-radius:8px;overflow:hidden;min-width:0}
+.poster{height:225px;background:linear-gradient(145deg,#401515,#111);display:flex;align-items:center;justify-content:center;color:#aaa;overflow:hidden}
+.poster img{width:100%;height:100%;object-fit:cover}.movie-info{padding:12px}.movie-info h3{font-size:15px;margin:0 0 7px}.movie-info p{font-size:12px;color:var(--muted);margin:0 0 10px}
+.movie-info a{display:inline-block;color:#fff;text-decoration:none;background:var(--red);padding:8px 10px;border-radius:5px;font-size:12px}
+.panel{background:var(--panel);border:1px solid #333;border-radius:10px;padding:18px;margin:18px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.status{padding:10px;border-radius:6px;background:#222;margin:10px 0;font-size:13px}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modalbox{background:#191919;border:1px solid #444;border-radius:10px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto}
 footer{text-align:center;padding:30px;color:#888;background:#181818;margin-top:40px}
+@media(max-width:560px){header{align-items:flex-start;flex-direction:column}nav{width:100%;justify-content:space-between}.poster{height:205px}}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">BOSS MARVS TV</div>
-<nav><a href="#">HOME</a><a href="#movies">MOVIES</a><a href="#about">ABOUT</a></nav>
+  <div class="logo">BOSS MARVS TV</div>
+  <nav><a href="#home">HOME</a><a href="#movies">MOVIES</a><button id="adminBtn">ADMIN LOGIN</button><button id="logoutBtn" class="hidden">LOG OUT</button></nav>
 </header>
-<section class="hero">
-<h1>WELCOME TO BOSS MARVS TV</h1>
-<p>Your Movie Entertainment Hub.</p>
-<button onclick="document.getElementById('movies').scrollIntoView()">EXPLORE MOVIES</button>
+<section class="hero" id="home">
+  <h1>WELCOME TO BOSS MARVS TV</h1>
+  <p>Your Movie Entertainment Hub.</p>
+  <button class="primary" onclick="document.getElementById('movies').scrollIntoView({behavior:'smooth'})">EXPLORE MOVIES</button>
 </section>
 <main id="movies">
-<h2>DISCOVER MOVIES</h2>
-<input id="search" placeholder="Search movies..." oninput="render()">
-<div class="categories">
-<button onclick="filter='All';render()">All</button>
-<button onclick="filter='Action';render()">Action</button>
-<button onclick="filter='Horror';render()">Horror</button>
-<button onclick="filter='Comedy';render()">Comedy</button>
-<button onclick="filter='Thriller';render()">Thriller</button>
-</div>
-<div class="grid" id="grid"></div>
+  <h2>DISCOVER MOVIES</h2>
+  <input id="search" placeholder="Search movies..." autocomplete="off">
+  <div class="categories" id="categories">
+    <button class="active" data-genre="All">All</button><button data-genre="Action">Action</button><button data-genre="Horror">Horror</button><button data-genre="Comedy">Comedy</button><button data-genre="Thriller">Thriller</button><button data-genre="Drama">Drama</button><button data-genre="Romance">Romance</button><button data-genre="Sci-Fi">Sci-Fi</button>
+  </div>
+  <div id="message" class="status">Loading movies...</div>
+  <div class="grid" id="grid"></div>
 </main>
-<footer id="about">© 2026 BOSS MARVS TV. All rights reserved.</footer>
+
+<section id="adminPanel" class="hidden" style="max-width:1100px;margin:auto;padding:0 5%">
+  <div class="panel">
+    <div class="row"><h2>OWNER DASHBOARD</h2><span class="muted">BOSS MARVS TV</span></div>
+    <p class="muted">Signed in as the authorized owner.</p>
+    <h3 id="formHeading">Add a movie</h3>
+    <form id="movieForm">
+      <input type="hidden" id="movieId">
+      <label>Movie title</label><input id="title" required maxlength="180">
+      <label>Description / synopsis</label><textarea id="description"></textarea>
+      <div class="row">
+        <div><label>Genre</label><select id="genre"><option>Action</option><option>Horror</option><option>Comedy</option><option>Thriller</option><option>Drama</option><option>Romance</option><option>Sci-Fi</option><option>Animation</option><option>Documentary</option></select></div>
+        <div><label>Release year</label><input id="year" type="number" min="1888" max="2100" placeholder="2026"></div>
+      </div>
+      <label>Poster image</label><input id="poster" type="file" accept="image/jpeg,image/png,image/webp">
+      <p class="muted">Upload JPG, PNG or WebP poster. Keep images under 5 MB.</p>
+      <label>Trailer URL (optional)</label><input id="trailer" type="url" placeholder="https://...">
+      <label>Authorized watch URL (optional)</label><input id="watch" type="url" placeholder="https://...">
+      <label>Authorized download URL (optional)</label><input id="download" type="url" placeholder="https://...">
+      <label><input id="published" type="checkbox" checked style="width:auto;margin-right:8px">Publish movie publicly</label>
+      <div class="row"><button class="primary" type="submit" id="saveBtn">Save movie</button><button class="secondary hidden" type="button" id="cancelEdit">Cancel edit</button></div>
+    </form>
+    <div id="adminMessage" class="status hidden"></div>
+  </div>
+  <div class="panel"><h3>Manage movies</h3><div id="manageList" class="muted">Loading...</div></div>
+</section>
+
+<div id="loginModal" class="modal hidden">
+  <div class="modalbox">
+    <div class="row"><h2>Admin Login</h2><button class="secondary" type="button" id="closeLogin" style="flex:0 0 auto">Close</button></div>
+    <p class="muted">Owner access only.</p>
+    <form id="loginForm"><label>Email</label><input id="email" type="email" required autocomplete="username"><label>Password</label><input id="password" type="password" required autocomplete="current-password"><button class="primary" type="submit">Sign in</button></form>
+    <div id="loginMessage" class="status hidden"></div>
+  </div>
+</div>
+<footer>© 2026 BOSS MARVS TV. Use authorized movie and trailer links only.</footer>
 <script>
-const movies=[
-{title:"Sample Action Movie",genre:"Action",year:"2026"},
-{title:"Sample Horror Movie",genre:"Horror",year:"2026"},
-{title:"Sample Comedy Movie",genre:"Comedy",year:"2026"},
-{title:"Sample Thriller Movie",genre:"Thriller",year:"2026"}
-];
-let filter="All";
-function render(){
-const q=document.getElementById("search").value.toLowerCase();
-const list=movies.filter(m=>(filter==="All"||m.genre===filter)&&m.title.toLowerCase().includes(q));
-document.getElementById("grid").innerHTML=list.map(m=>`
-<div class="movie">
-<div class="poster">MOVIE POSTER</div>
-<div class="movie-info"><h3>${m.title}</h3><p>${m.genre} • ${m.year}</p></div>
-</div>`).join("")||"<p>No movies found.</p>";
+const SUPABASE_URL = "https://qemaqmwojgwvvfiwiain.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_C4k0xY_C9KM9MQatN0bTNg_Ffrymb1G";
+const OWNER_UID = "95c9fdb1-1b49-44bd-bac6-7e457e91b4ec";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let movies=[], activeGenre="All", owner=false;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function msg(id,text){$(id).textContent=text;$(id).classList.remove("hidden")}
+function safeUrl(s){try{const u=new URL(s);return ["http:","https:"].includes(u.protocol)?u.href:"#"}catch{return "#"}}
+async function loadMovies(){
+  $("message").textContent="Loading movies...";
+  const {data,error}=await db.from("movies").select("*").order("created_at",{ascending:false});
+  if(error){$("message").textContent="Could not load movies: "+error.message;return}
+  movies=data||[];renderMovies();if(owner)renderManage();
 }
-render();
+function renderMovies(){
+  const q=$("search").value.trim().toLowerCase();
+  const shown=movies.filter(m=>m.is_published && (activeGenre==="All"||m.genre===activeGenre) && (m.title||"").toLowerCase().includes(q));
+  $("grid").innerHTML=shown.map(m=>`<article class="movie"><div class="poster">${m.poster_url?`<img loading="lazy" src="${esc(safeUrl(m.poster_url))}" alt="${esc(m.title)} poster">`:"MOVIE POSTER"}</div><div class="movie-info"><h3>${esc(m.title)}</h3><p>${esc(m.genre||"Movie")} ${m.release_year?"• "+esc(m.release_year):""}</p>${m.description?`<p>${esc(m.description)}</p>`:""}${m.trailer_url?`<a target="_blank" rel="noopener" href="${esc(safeUrl(m.trailer_url))}">TRAILER</a> `:""}${m.watch_url?`<a target="_blank" rel="noopener" href="${esc(safeUrl(m.watch_url))}">WATCH</a>`:""}</div></article>`).join("");
+  $("message").textContent=shown.length?`${shown.length} movie(s) available.`:"No published movies found.";
+}
+function renderManage(){
+  $("manageList").innerHTML=movies.map(m=>`<div class="row" style="border-bottom:1px solid #333;padding:10px 0"><span>${esc(m.title)} <small class="muted">(${m.is_published?"Published":"Draft"})</small></span><button class="secondary" data-edit="${m.id}" style="flex:0 0 auto">Edit</button><button class="danger" data-delete="${m.id}" style="flex:0 0 auto">Delete</button></div>`).join("")||"No movies yet.";
+}
+async function checkOwner(){
+  const {data:{user}}=await db.auth.getUser();
+  owner=!!user && user.id===OWNER_UID;
+  $("adminBtn").classList.toggle("hidden",owner);
+  $("logoutBtn").classList.toggle("hidden",!owner);
+  $("adminPanel").classList.toggle("hidden",!owner);
+  if(owner) await loadMovies();
+}
+$("adminBtn").onclick=()=>$("loginModal").classList.remove("hidden");
+$("closeLogin").onclick=()=>$("loginModal").classList.add("hidden");
+$("logoutBtn").onclick=async()=>{await db.auth.signOut();location.reload()};
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault();msg("loginMessage","Signing in...");
+  const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});
+  if(error){msg("loginMessage",error.message);return}
+  if(data.user.id!==OWNER_UID){await db.auth.signOut();msg("loginMessage","This account is not authorized as the owner.");return}
+  $("loginModal").classList.add("hidden");await checkOwner();
+};
+$("search").addEventListener("input",renderMovies);
+$("categories").addEventListener("click",e=>{const b=e.target.closest("button[data-genre]");if(!b)return;activeGenre=b.dataset.genre;document.querySelectorAll("#categories button").forEach(x=>x.classList.toggle("active",x===b));renderMovies()});
+$("movieForm").onsubmit=async e=>{
+  e.preventDefault();if(!owner)return;
+  const id=$("movieId").value;const file=$("poster").files[0];let poster_url=null;
+  msg("adminMessage","Saving movie...");
+  if(file){
+    if(file.size>5*1024*1024){msg("adminMessage","Poster is larger than 5 MB.");return}
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)){msg("adminMessage","Use JPG, PNG or WebP.");return}
+    const path=`${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+    const {error:upErr}=await db.storage.from("movie-posters").upload(path,file,{upsert:false,contentType:file.type});
+    if(upErr){msg("adminMessage","Poster upload failed: "+upErr.message);return}
+    poster_url=db.storage.from("movie-posters").getPublicUrl(path).data.publicUrl;
+  }
+  const row={title:$("title").value.trim(),description:$("description").value.trim(),genre:$("genre").value,release_year:$("year").value?Number($("year").value):null,trailer_url:$("trailer").value.trim()||null,watch_url:$("watch").value.trim()||null,download_url:$("download").value.trim()||null,is_published:$("published").checked};
+  if(poster_url)row.poster_url=poster_url;
+  const result=id?await db.from("movies").update(row).eq("id",id):await db.from("movies").insert(row);
+  if(result.error){msg("adminMessage","Save failed: "+result.error.message);return}
+  resetForm();msg("adminMessage","Movie saved successfully.");await loadMovies();
+};
+function resetForm(){$("movieForm").reset();$("movieId").value="";$("published").checked=true;$("formHeading").textContent="Add a movie";$("saveBtn").textContent="Save movie";$("cancelEdit").classList.add("hidden")}
+$("cancelEdit").onclick=resetForm;
+$("manageList").addEventListener("click",async e=>{
+  const edit=e.target.dataset.edit,del=e.target.dataset.delete;
+  if(edit){const m=movies.find(x=>x.id===edit);if(!m)return;$("movieId").value=m.id;$("title").value=m.title||"";$("description").value=m.description||"";$("genre").value=m.genre||"Action";$("year").value=m.release_year||"";$("trailer").value=m.trailer_url||"";$("watch").value=m.watch_url||"";$("download").value=m.download_url||"";$("published").checked=!!m.is_published;$("formHeading").textContent="Edit movie";$("saveBtn").textContent="Update movie";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:$("adminPanel").offsetTop,behavior:"smooth"})}
+  if(del){if(!confirm("Delete this movie record?"))return;const {error}=await db.from("movies").delete().eq("id",del);if(error){msg("adminMessage","Delete failed: "+error.message);return}msg("adminMessage","Movie deleted.");await loadMovies()}
+});
+db.auth.onAuthStateChange(()=>{setTimeout(checkOwner,0)});
+loadMovies();checkOwner();
 </script>
 </body>
 </html>
